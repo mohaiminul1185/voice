@@ -109,79 +109,93 @@
     </button>  
   </div>  
   <div id="credit">@ Design by Mohaiminul Islam</div>  
-</div>  <!-- Load confetti library -->  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>  <script>  
-  const textInput = document.getElementById('textInput');  
-  const micBtn = document.getElementById('micBtn');  
-  
-  function launchFireworks() {  
-    const duration = 3000;  
-    const animationEnd = Date.now() + duration;  
-    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 20 };  
-  
-    const interval = setInterval(function() {  
-      const timeLeft = animationEnd - Date.now();  
-  
-      if (timeLeft <= 0) {  
-        clearInterval(interval);  
-        return;  
-      }  
-  
-      const particleCount = 100 * (timeLeft / duration);  
-      // random origin  
-      confetti(Object.assign({}, defaults, {  
-        particleCount,  
-        origin: { x: Math.random(), y: Math.random() }  
-      }));  
-    }, 250);  
-  }  
-  
-  function getFemaleVoice(voices) {  
-    const lc = s => (s || '').toLowerCase();  
-    // Try Bangla female first  
-    let voice = voices.find(v => v.lang.startsWith('bn') && (lc(v.name).includes('female') || lc(v.name).includes('woman')));  
-    if (voice) return voice;  
-    // Any Bangla voice  
-    voice = voices.find(v => v.lang.startsWith('bn'));  
-    if (voice) return voice;  
-    // Any female voice  
-    voice = voices.find(v => lc(v.name).includes('female') || lc(v.name).includes('woman'));  
-    if (voice) return voice;  
-    // Google voices fallback  
-    voice = voices.find(v => lc(v.name).includes('google'));  
-    if (voice) return voice;  
-    // Default  
-    return voices[0] || null;  
-  }  
-  
-  function speakText() {  
-    const text = textInput.value.trim();  
-    if (!text) {  
-      alert('Please type something!');  
-      return;  
-    }  
-    const utter = new SpeechSynthesisUtterance(text);  
-    const voices = speechSynthesis.getVoices();  
-    const voice = getFemaleVoice(voices);  
-    if (voice) utter.voice = voice;  
-    utter.lang = 'bn-BD';  
-    utter.rate = 1;  
-    utter.pitch = 1.3;  
-  
-    speechSynthesis.cancel();  
-    speechSynthesis.speak(utter);  
-    launchFireworks();  
-  }  
-  
-  micBtn.addEventListener('click', speakText);  
-  textInput.addEventListener('keydown', e => {  
-    if (e.key === 'Enter') {  
-      speakText();  
-    }  
-  });  
-  
-  // On voicechanged event (async voice loading)  
-  if ('onvoiceschanged' in speechSynthesis) {  
-    speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();  
-  }  
-</script>  </body>  
+</div>  <!-- Load confetti library --> <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+  const textInput = document.getElementById('textInput');
+  const micBtn = document.getElementById('micBtn');
+
+  // Function to launch big fireworks with confetti lib
+  function launchFireworks() {
+    const duration = 3000;
+    const animationEnd = Date.now() + duration;
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 20 };
+
+    const interval = setInterval(function() {
+      const timeLeft = animationEnd - Date.now();
+
+      if (timeLeft <= 0) {
+        clearInterval(interval);
+        return;
+      }
+
+      const particleCount = 100 * (timeLeft / duration);
+      // random origin
+      confetti(Object.assign({}, defaults, {
+        particleCount,
+        origin: { x: Math.random(), y: Math.random() }
+      }));
+    }, 250);
+  }
+
+  function getFemaleVoice(voices) {
+    const lc = s => (s || '').toLowerCase();
+
+    // Console log to debug voices on mobile
+    console.log('Available voices:', voices.map(v => ({name: v.name, lang: v.lang})));
+
+    // Try Bangla female first
+    let voice = voices.find(v => v.lang.startsWith('bn') && (lc(v.name).includes('female') || lc(v.name).includes('woman')));
+    if (voice) return voice;
+
+    // Any Bangla voice
+    voice = voices.find(v => v.lang.startsWith('bn'));
+    if (voice) return voice;
+
+    // Any female voice in any language (even if no bn female found)
+    voice = voices.find(v => lc(v.name).includes('female') || lc(v.name).includes('woman'));
+    if (voice) return voice;
+
+    // Try Google female voices specifically (some mobiles have Google voices)
+    voice = voices.find(v => lc(v.name).includes('google') && (lc(v.name).includes('female') || lc(v.name).includes('woman')));
+    if (voice) return voice;
+
+    // If none found, try to find voice with 'en-US' female voice fallback
+    voice = voices.find(v => v.lang === 'en-US' && (lc(v.name).includes('female') || lc(v.name).includes('woman')));
+    if (voice) return voice;
+
+    // Default fallback (first voice)
+    return voices[0] || null;
+  }
+
+  function speakText() {
+    const text = textInput.value.trim();
+    if (!text) {
+      alert('Please type something!');
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(text);
+    const voices = speechSynthesis.getVoices();
+    const voice = getFemaleVoice(voices);
+    if (voice) utter.voice = voice;
+    utter.lang = 'bn-BD';
+    utter.rate = 1;
+    utter.pitch = 1.3;
+
+    speechSynthesis.cancel();
+    speechSynthesis.speak(utter);
+    launchFireworks();
+  }
+
+  micBtn.addEventListener('click', speakText);
+  textInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      speakText();
+    }
+  });
+
+  // On voicechanged event (async voice loading)
+  if ('onvoiceschanged' in speechSynthesis) {
+    speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+  }
+</script></body>  
 </html>
