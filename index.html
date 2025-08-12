@@ -1,0 +1,187 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+<meta charset="UTF-8" />  
+<meta name="viewport" content="width=device-width, initial-scale=1" />  
+<title> Voice </title>  
+<style>  
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap');  
+  body, html {  
+    margin: 0; padding: 0;  
+    height: 100vh; width: 100vw;  
+    background: #111;  
+    display: flex;  
+    justify-content: center;  
+    align-items: center;  
+    flex-direction: column;  
+    font-family: 'Poppins', sans-serif;  
+    color: #fff;  
+    overflow: hidden;  
+  }  
+  .container {  
+    
+    background: #222;  
+    padding: 60px 60px;  
+    border-radius: 20px;  
+    box-shadow:  
+      6px 6px 15px #0b0b0b,  
+      -6px -6px 15px #3a3a3a;  
+    width: 450px;  
+    text-align: center;  
+    position: relative;  
+    z-index: 10;  
+  }  
+  .input-group {  
+    display: flex;  
+    gap: 20px;  
+    margin-bottom: 25px;  
+    justify-content: center;  
+  }  
+  input[type="text"] {  
+    flex: 1;  
+    padding: 15px 20px;  
+    font-size: 20px;  
+    border-radius: 22px;  
+    border: none;  
+    background: #333;  
+    color: #eee;  
+    box-shadow:  
+      inset 4px 4px 8px #0a0a0a,  
+      inset -4px -4px 8px #444;  
+    text-align: center;  
+    outline: none;  
+    transition: box-shadow 0.3s ease;  
+  }  
+  input[type="text"]:focus {  
+    box-shadow:  
+      0 0 18px #ff5a1a,  
+      0 0 28px #ff832b;  
+  }  
+  button#micBtn {  
+    background: linear-gradient(45deg, #ff4b2b, #ff6a00);  
+    border: none;  
+    border-radius: 50%;  
+    width: 70px;  
+    height: 70px;  
+    cursor: pointer;  
+    box-shadow:  
+      6px 6px 14px #c43f1a,  
+      -6px -6px 14px #ff6a00;  
+    display: flex;  
+    justify-content: center;  
+    align-items: center;  
+    transition: transform 0.2s ease, box-shadow 0.3s ease;  
+  }  
+  button#micBtn:hover {  
+    box-shadow:  
+      0 0 35px #ff6a00ee,  
+      0 0 45px #ff4b2b;  
+    transform: scale(1.15);  
+  }  
+  button#micBtn:active {  
+    transform: scale(0.95);  
+  }  
+  button#micBtn svg {  
+    stroke: white;  
+    stroke-width: 3;  
+    width: 38px;  
+    height: 38px;  
+    filter: drop-shadow(0 0 6px #fff7);  
+  }  
+  #credit {  
+    margin-top: 18px;  
+    font-weight: 700;  
+    font-size: 17px;  
+    color: #60bd60;  
+    letter-spacing: 1.1px;  
+  }  
+</style>  
+</head>  
+<body>  <div class="container" role="main" aria-label="Banglish Text to Speech">  
+  <div class="input-group">  
+    <input id="textInput" type="text" placeholder="Type here..." autocomplete="off" aria-label="Type your text here" />  
+    <button id="micBtn" aria-label="Speak Text">  
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" >  
+        <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z"/>  
+        <path d="M19 11v1a7 7 0 0 1-14 0v-1"/>  
+        <line x1="12" y1="19" x2="12" y2="23"/>  
+        <line x1="8" y1="23" x2="16" y2="23"/>  
+      </svg>  
+    </button>  
+  </div>  
+  <div id="credit">@ Design by Mohaiminul Islam</div>  
+</div>  <!-- Load confetti library -->  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>  <script>  
+  const textInput = document.getElementById('textInput');  
+  const micBtn = document.getElementById('micBtn');  
+  
+  function launchFireworks() {  
+    const duration = 3000;  
+    const animationEnd = Date.now() + duration;  
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 20 };  
+  
+    const interval = setInterval(function() {  
+      const timeLeft = animationEnd - Date.now();  
+  
+      if (timeLeft <= 0) {  
+        clearInterval(interval);  
+        return;  
+      }  
+  
+      const particleCount = 100 * (timeLeft / duration);  
+      // random origin  
+      confetti(Object.assign({}, defaults, {  
+        particleCount,  
+        origin: { x: Math.random(), y: Math.random() }  
+      }));  
+    }, 250);  
+  }  
+  
+  function getFemaleVoice(voices) {  
+    const lc = s => (s || '').toLowerCase();  
+    // Try Bangla female first  
+    let voice = voices.find(v => v.lang.startsWith('bn') && (lc(v.name).includes('female') || lc(v.name).includes('woman')));  
+    if (voice) return voice;  
+    // Any Bangla voice  
+    voice = voices.find(v => v.lang.startsWith('bn'));  
+    if (voice) return voice;  
+    // Any female voice  
+    voice = voices.find(v => lc(v.name).includes('female') || lc(v.name).includes('woman'));  
+    if (voice) return voice;  
+    // Google voices fallback  
+    voice = voices.find(v => lc(v.name).includes('google'));  
+    if (voice) return voice;  
+    // Default  
+    return voices[0] || null;  
+  }  
+  
+  function speakText() {  
+    const text = textInput.value.trim();  
+    if (!text) {  
+      alert('Please type something!');  
+      return;  
+    }  
+    const utter = new SpeechSynthesisUtterance(text);  
+    const voices = speechSynthesis.getVoices();  
+    const voice = getFemaleVoice(voices);  
+    if (voice) utter.voice = voice;  
+    utter.lang = 'bn-BD';  
+    utter.rate = 1;  
+    utter.pitch = 1.3;  
+  
+    speechSynthesis.cancel();  
+    speechSynthesis.speak(utter);  
+    launchFireworks();  
+  }  
+  
+  micBtn.addEventListener('click', speakText);  
+  textInput.addEventListener('keydown', e => {  
+    if (e.key === 'Enter') {  
+      speakText();  
+    }  
+  });  
+  
+  // On voicechanged event (async voice loading)  
+  if ('onvoiceschanged' in speechSynthesis) {  
+    speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();  
+  }  
+</script>  </body>  
+</html>
